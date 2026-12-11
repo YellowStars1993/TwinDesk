@@ -71,13 +71,24 @@ if (process.argv.includes('--keys')) {
 }
 
 const wanted = keys();
+// Deck labels/descriptions are passed through tr() dynamically rather than as inline literals.
+const deck = require('../deck-catalog.js');
+const deckKeys = [...new Set([
+  ...deck.GROUPS.map((group) => group.name),
+  ...deck.ENTRIES.flatMap((entry) => ['mac', 'win', 'linux'].flatMap((platform) =>
+    [deck.text(entry.name, platform), deck.text(entry.desc, platform)])),
+  ...['mac', 'win', 'linux'].flatMap((platform) => deck.ENTRIES.map((entry) =>
+    deck.available(entry, { [entry.needs]: false }, platform).why).filter(Boolean)),
+])];
+
 assert.ok(wanted.length > 500, 'the app wraps its text in tr()');
 const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort();
 const LANGS = ['zh-CN', 'ru', 'tr', 'pt-BR', 'de', 'es', 'he'];
 for (const lang of LANGS) {
   const catalog = JSON.parse(fs.readFileSync(path.join(LANG, `${lang}.json`), 'utf8'));
   assert.deepStrictEqual(wanted.filter((k) => !(k in catalog)), [], `every text has ${lang}`);
-  assert.deepStrictEqual(Object.keys(catalog).filter((k) => !wanted.includes(k)), [], `no text the app no longer uses in ${lang}`);
+  assert.deepStrictEqual(Object.keys(catalog).filter((k) => !wanted.includes(k) && !(lang === 'zh-CN' && deckKeys.includes(k))), [], `no text the app no longer uses in ${lang}`);
+  if (lang === 'zh-CN') assert.deepStrictEqual(deckKeys.filter((key) => !catalog[key]), [], 'all dynamic Deck labels and descriptions are translated');
   for (const [k, v] of Object.entries(catalog)) {
     assert.ok(typeof v === 'string' && v.trim(), `a ${lang} translation for ${k}`);
     assert.deepStrictEqual(placeholders(v), placeholders(k), `${lang} placeholders for ${k}`);

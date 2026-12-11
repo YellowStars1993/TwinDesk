@@ -101,7 +101,7 @@ fun AndroidSection(core: Core, v: Int) {
                             PButton(tr("Cancel")) { peer.link.cancelPairing() }
                         } else Text(tr("Waiting for Allow on {name}…", "name" to p.name), color = pal.muted)
                     }
-                    "failed" -> { Text(p.error, color = pal.bad); PButton("OK") { peer.link.cancelPairing() } }
+                    "failed" -> { Text(I18n.diagnostic(p.error), color = pal.bad); PButton(tr("OK")) { peer.link.cancelPairing() } }
                     else -> { Text(tr("Connecting…"), color = pal.muted); PButton(tr("Cancel")) { peer.link.cancelPairing() } }
                 }
             }
@@ -382,7 +382,7 @@ private fun Problem(peer: Peer, r: JSONObject?, what: String, again: () -> Unit)
             PButton(tr("Try again")) { again() }
         }
     } else {
-        Note(e, "bad")
+        Note(I18n.diagnostic(e), "bad")
         PButton(tr("Try again")) { again() }
     }
 }
@@ -400,7 +400,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.MessagesBrowse(peer: 
     }
     PageHead(tr("Messages"), tr("On {name}", "name" to peer.peerName))
     val r = threads
-    if (r == null) return Text("Loading…", color = pal.muted)
+    if (r == null) return Text(tr("Loading…"), color = pal.muted)
     Problem(peer, r, "messages") { threads = null; load++ }
     LazyColumn(Modifier.fillMaxWidth()) {
         items(r.optJSONArray("items").objects()) { t ->
@@ -430,7 +430,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Conversation(peer: Pe
         TextButton(onClick = back) { Text(tr("‹ Back"), color = pal.accent) }
         Text(t.optString("name"), color = pal.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    if (r == null) Text("Loading…", color = pal.muted)
+    if (r == null) Text(tr("Loading…"), color = pal.muted)
     Problem(peer, r, "messages") { load++ }
     val list = rememberLazyListState()
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, reverseLayout = true) {
@@ -457,7 +457,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Conversation(peer: Pe
             sending = tr("Sending…"); sendFailed = false
             peer.ask("sms.send", JSONObject().put("to", to).put("body", body)) { res ->
                 if (res.optBoolean("ok")) { text = ""; sending = ""; items.add(0, JSONObject().put("out", true).put("body", body)) }
-                else { sendFailed = true; sending = tr("Not sent: {error}", "error" to (res.optString("error").let { if (it == "perm") tr("Messages access is required on {name}", "name" to peer.peerName) else it })) }
+                else { sendFailed = true; sending = tr("Not sent: {error}", "error" to (res.optString("error").let { if (it == "perm") tr("Messages access is required on {name}", "name" to peer.peerName) else I18n.diagnostic(it) })) }
             }
         }
     }
@@ -492,7 +492,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.Photos(peer: Peer) {
     }
     PageHead(tr("Photos"), tr("On {name}", "name" to peer.peerName))
     Note(note)
-    if (r == null) Text("Loading…", color = pal.muted)
+    if (r == null) Text(tr("Loading…"), color = pal.muted)
     Problem(peer, r, "media") { r = null; load++ }
     LazyVerticalGrid(GridCells.Adaptive(104.dp), Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         itemsIndexed(items) { i, m ->
@@ -516,7 +516,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.BigPhoto(peer: Peer, 
         TextButton(onClick = back) { Text(tr("‹ Back"), color = pal.accent) }
         Text(m.optString("name"), color = pal.text, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         PButton(tr("Save to this phone"), true) {
-            peer.ask("media.save", JSONObject().put("ids", JSONArray().put(m.optString("id")))) { r -> said(if (r.optBoolean("ok")) tr("Saving {file} in Downloads › TwinDesk…", "file" to m.optString("name")) else r.optString("error")) }
+            peer.ask("media.save", JSONObject().put("ids", JSONArray().put(m.optString("id")))) { r -> said(if (r.optBoolean("ok")) tr("Saving {file} in Downloads › TwinDesk…", "file" to m.optString("name")) else I18n.diagnostic(r.optString("error"))) }
             back()
         }
     }
@@ -539,7 +539,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.FilesBrowse(peer: Pee
     Note(note)
     if (path.isNotEmpty()) TextButton(onClick = { path = path.substringBeforeLast('/', "") }) { Text(tr("‹ Up"), color = pal.accent) }
     val res = r
-    if (res == null) return Text("Loading…", color = pal.muted)
+    if (res == null) return Text(tr("Loading…"), color = pal.muted)
     Problem(peer, res, "files") { load++ }
     val list = res.optJSONArray("items").objects().sortedWith(compareByDescending<JSONObject> { it.optBoolean("dir") }.thenBy { it.optString("name").lowercase() })
     LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
@@ -552,7 +552,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.FilesBrowse(peer: Pee
                     Text(if (dir) Files.plural(f.optInt("n"), "item") else FileClip.size(f.optLong("size")), color = pal.muted, fontSize = 12.sp)
                 }
                 PButton(tr("Save")) {
-                    peer.ask("fs.save", JSONObject().put("paths", JSONArray().put(p))) { x -> note = if (x.optBoolean("ok")) tr("Saving {file} in Downloads › TwinDesk…", "file" to f.optString("name")) else x.optString("error") }
+                    peer.ask("fs.save", JSONObject().put("paths", JSONArray().put(p))) { x -> note = if (x.optBoolean("ok")) tr("Saving {file} in Downloads › TwinDesk…", "file" to f.optString("name")) else I18n.diagnostic(x.optString("error")) }
                 }
             }
         }

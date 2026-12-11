@@ -72,6 +72,9 @@ object I18n {
 
     // "camera|Back": one English word with another meaning there; English shows what follows the |.
     fun text(key: String): String = (if (lang == "en") null else messages[key]) ?: key.substringAfter('|')
+
+    // Peer and OS errors are not context-marked catalog keys; preserve unknown details verbatim.
+    fun diagnostic(message: String): String = messages[message] ?: message
 }
 
 private val VAR = Regex("\\{(\\w+)\\}")
