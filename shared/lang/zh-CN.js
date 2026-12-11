@@ -2828,5 +2828,12 @@
   "Reverse direction": "反转方向",
   "Swap source and destination": "交换源和目标",
   "Delete portal": "删除传送门",
-  "Reverse is only available for local portals on this computer.": "反转仅适用于此电脑上的本地传送门。"
+  "Reverse is only available for local portals on this computer.": "反转仅适用于此电脑上的本地传送门。",
+  "No desktop": "未检测到桌面",
+  "No X11 or Wayland display found. Start TwinDesk from your desktop.": "未找到 X11 或 Wayland 显示会话。请从桌面启动 TwinDesk。",
+  "TwinDesk was updated: Fix once more for its new helper (asks for your password).": "TwinDesk 已更新：请再点击一次「修复」，为新版辅助程序设置权限（需要输入密码）。",
+  "On Wayland, TwinDesk’s helper reads the mouse and keyboard (/dev/input) to see them cross to the other computer, and injects through /dev/uinput. Fix gives that to the helper alone, not to your account, so other programs still can’t read your keyboard (asks for your password once). General › Input access › Remove undoes it.": "在 Wayland 下，TwinDesk 的辅助程序通过 /dev/input 读取键鼠操作以检测跨屏，通过 /dev/uinput 注入操作。「修复」只向辅助程序授权，不会给你的账号或其他程序开放键盘读取权限（需输入一次密码）。可在常规 › 输入权限 › 移除中撤销。",
+  "Done. Only the TwinDesk helper can read and control the mouse and keyboard.": "已完成。只有 TwinDesk 辅助程序可以读取和控制键鼠。",
+  "Done. Log out and back in once to finish.": "已完成。请退出登录并重新登录，使更改生效。",
+  "Removed. Log out and back in once to finish. Sharing the mouse and keyboard on Wayland needs Fix again.": "已移除。请退出登录并重新登录。若要在 Wayland 上再次共享键鼠，请重新点击「修复」。"
 });

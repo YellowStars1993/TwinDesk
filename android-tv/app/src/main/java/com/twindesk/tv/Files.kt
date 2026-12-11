@@ -47,14 +47,19 @@ class Files(private val tv: Tv) {
     private val batches = ConcurrentHashMap<String, Batch>()
     private val outgoing = CopyOnWriteArrayList<Outgoing>()
     @Volatile private var fxBroken = false
-    @Volatile var line = ""; private set // what the TV shows: "Receiving 2 files…", "Received photo.jpg"
+    internal data class Notice(val key: String, val args: List<Pair<String, Any?>> = emptyList()) {
+        val ongoing get() = key.endsWith("…")
+        fun text(locale: TvLocale) = locale.text(key, *args.toTypedArray())
+    }
+    @Volatile internal var line: Notice? = null; private set
     val busy get() = incoming.isNotEmpty() || outgoing.isNotEmpty()
 
     // The latest lines, newest first (the Files tab).
-    val recent = java.util.concurrent.CopyOnWriteArrayList<String>()
-    private fun note(s: String) {
-        line = s
-        if (!s.endsWith("…")) { recent.add(0, s); while (recent.size > 8) recent.removeAt(recent.size - 1) }
+    internal val recent = java.util.concurrent.CopyOnWriteArrayList<Notice>()
+    private fun notice(key: String, vararg args: Pair<String, Any?>) = Notice(key, args.toList())
+    private fun note(message: Notice) {
+        line = message
+        if (!message.ongoing) { recent.add(0, message); while (recent.size > 8) recent.removeAt(recent.size - 1) }
         tv.changed()
     }
 
@@ -103,7 +108,7 @@ class Files(private val tv: Tv) {
         val size = m.optLong("size", -1)
         if (size < 0 || size > Proto.FILE_MAX_BYTES) return refuse(id, "too_big")
         if (Build.VERSION.SDK_INT < 29 && tv.ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            note("Open TwinDesk TV and allow storage to receive files")
+            note(notice("Open TwinDesk TV and allow storage to receive files"))
             return refuse(id, "not_allowed")
         }
         val batchId = (if (drop == "drag") m.optString("drag") else m.optString("batch")).ifEmpty { id }
@@ -134,7 +139,7 @@ class Files(private val tv: Tv) {
                 Incoming(id, batchId, file.name, size, file.outputStream(), null, file)
             }
             tv.send(msg(Proto.T.FILE_ACCEPT, "id" to id))
-            note(if (batch.count == 1) "Receiving $name…" else "Receiving ${batch.count} files…")
+            note(if (batch.count == 1) notice("Receiving {name}…", "name" to name) else notice("Receiving {count} files…", "count" to batch.count))
         } catch (e: Exception) {
             Log.w("TwinDeskTV", "offer $name: ${e.message}")
             refuse(id, "not_allowed")
@@ -199,7 +204,11 @@ class Files(private val tv: Tv) {
         if (b.done < b.count) return
         batches.remove(b.id)
         tv.send(msg(Proto.T.FILES_DONE, "batch" to b.id, "ok" to b.ok, "where" to "Download/TwinDesk", "files" to b.done))
-        note(if (!b.ok) "Some files didn’t arrive" else if (b.count == 1) "Received ${b.first} in Downloads › TwinDesk" else "Received ${b.count} files in Downloads › TwinDesk")
+        note(when {
+            !b.ok -> notice("Some files didn’t arrive")
+            b.count == 1 -> notice("Received {name} in Downloads › TwinDesk", "name" to b.first)
+            else -> notice("Received {count} files in Downloads › TwinDesk", "count" to b.count)
+        })
     }
 
     // file.pull {id}: GET its bytes (fast files). {failed} when we can't: the computer sends file.chunk.
@@ -270,7 +279,7 @@ class Files(private val tv: Tv) {
             outgoing.add(Outgoing(id, u, name, size))
             tv.send(msg(Proto.T.FILE_OFFER, "id" to id, "name" to name, "size" to size, "drop" to "send", "batch" to batch, "rel" to name, "index" to i, "count" to items.size, "bytes" to bytes))
         }
-        note(if (items.size == 1) "Sending ${items[0].second}…" else "Sending ${items.size} files…")
+        note(if (items.size == 1) notice("Sending {name}…", "name" to items[0].second) else notice("Sending {count} files…", "count" to items.size))
     }
 
     private fun pump() {
@@ -290,7 +299,7 @@ class Files(private val tv: Tv) {
             if (sha != null) tv.send(msg(Proto.T.FILE_END, "id" to f.id, "sha256" to sha))
             else chunks(f)
             outgoing.remove(f)
-            if (outgoing.isEmpty()) note("Sent to ${tv.link.host?.name ?: "the computer"}")
+            if (outgoing.isEmpty()) note(tv.link.host?.let { notice("Sent to {name}", "name" to it.name) } ?: notice("Sent to the computer"))
         }
     }
 

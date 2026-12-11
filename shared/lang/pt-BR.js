@@ -3415,5 +3415,12 @@
   "Reverse direction": "Inverter direção",
   "Swap source and destination": "Trocar origem e destino",
   "Delete portal": "Excluir portal",
-  "Reverse is only available for local portals on this computer.": "A inversão está disponível apenas para portais locais neste computador."
+  "Reverse is only available for local portals on this computer.": "A inversão está disponível apenas para portais locais neste computador.",
+  "No desktop": "No desktop",
+  "No X11 or Wayland display found. Start TwinDesk from your desktop.": "No X11 or Wayland display found. Start TwinDesk from your desktop.",
+  "TwinDesk was updated: Fix once more for its new helper (asks for your password).": "TwinDesk was updated: Fix once more for its new helper (asks for your password).",
+  "On Wayland, TwinDesk’s helper reads the mouse and keyboard (/dev/input) to see them cross to the other computer, and injects through /dev/uinput. Fix gives that to the helper alone, not to your account, so other programs still can’t read your keyboard (asks for your password once). General › Input access › Remove undoes it.": "On Wayland, TwinDesk’s helper reads the mouse and keyboard (/dev/input) to see them cross to the other computer, and injects through /dev/uinput. Fix gives that to the helper alone, not to your account, so other programs still can’t read your keyboard (asks for your password once). General › Input access › Remove undoes it.",
+  "Done. Only the TwinDesk helper can read and control the mouse and keyboard.": "Done. Only the TwinDesk helper can read and control the mouse and keyboard.",
+  "Done. Log out and back in once to finish.": "Done. Log out and back in once to finish.",
+  "Removed. Log out and back in once to finish. Sharing the mouse and keyboard on Wayland needs Fix again.": "Removed. Log out and back in once to finish. Sharing the mouse and keyboard on Wayland needs Fix again."
 });

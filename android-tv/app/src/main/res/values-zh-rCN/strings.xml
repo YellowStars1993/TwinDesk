@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TwinDesk TV</string>
+    <string name="input_service">TwinDesk TV：指针与键盘</string>
+    <string name="input_service_desc">允许已连接的电脑在此电视上使用鼠标和键盘。只读取当前正在输入的文本字段。</string>
+</resources>

@@ -51,13 +51,13 @@ UI.setup = (() => {
 
     const ss = s.session || {};
     sessRow.hidden = !shown.has('session');
-    sessPill.textContent = 'No desktop';
-    sessRow.setHint('No X11 or Wayland display found. Start TwinDesk from your desktop.');
+    sessPill.textContent = t('No desktop');
+    sessRow.setHint(t('No X11 or Wayland display found. Start TwinDesk from your desktop.'));
 
     const inBad = s.setup.missing.includes('input');
     inRow.hidden = !shown.has('input');
-    inRow.setHint(ss.inputNote || (!inBad ? '' : (ss.access || {}).stale ? 'TwinDesk was updated: Fix once more for its new helper (asks for your password).'
-      : 'On Wayland, TwinDesk’s helper reads the mouse and keyboard (/dev/input) to see them cross to the other computer, and injects through /dev/uinput. Fix gives that to the helper alone, not to your account, so other programs still can’t read your keyboard (asks for your password once). General › Input access › Remove undoes it.'));
+    inRow.setHint((ss.inputNote ? t(ss.inputNote) : "") || (!inBad ? '' : (ss.access || {}).stale ? t('TwinDesk was updated: Fix once more for its new helper (asks for your password).')
+      : t('On Wayland, TwinDesk’s helper reads the mouse and keyboard (/dev/input) to see them cross to the other computer, and injects through /dev/uinput. Fix gives that to the helper alone, not to your account, so other programs still can’t read your keyboard (asks for your password once). General › Input access › Remove undoes it.')));
     inFix.hidden = !inBad;
     inDone.hidden = inBad;
 

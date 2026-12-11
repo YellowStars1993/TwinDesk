@@ -20,6 +20,7 @@ import org.json.JSONObject
 
 class WebHost(ctx: Context, page: String, private val tv: Tv) {
     private val main = Handler(Looper.getMainLooper())
+    private val locale = TvLocale(ctx, tv.store)
     private var ready = false
     private val queue = mutableListOf<JSONObject>()
     private val decoders by lazy {
@@ -42,8 +43,12 @@ class WebHost(ctx: Context, page: String, private val tv: Tv) {
         loadUrl("file:///android_asset/web/$page")
     }
 
-    // What the pages call (viewer.js, audio.js). No TD.tr: the pages fall back to their English.
+    // What the bundled viewer/audio pages call. Never translate raw peer data.
     private inner class Bridge {
+        @JavascriptInterface fun lang(): String = locale.language
+        @JavascriptInterface fun tr(text: String, vars: String): String =
+            locale.webText(text, runCatching { JSONObject(vars) }.getOrElse { JSONObject() })
+
         @JavascriptInterface fun send(json: String) { runCatching { tv.send(JSONObject(json)) } }
         // A mouse plugged into the TV over the picture: in.mm (kind 2); the others aren't used here.
         @JavascriptInterface fun move(kind: Int, a: Double, b: Double, smooth: Boolean) {

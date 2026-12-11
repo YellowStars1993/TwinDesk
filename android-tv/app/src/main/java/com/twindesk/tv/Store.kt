@@ -57,6 +57,11 @@ class Store(private val ctx: Context) {
         prefs.edit().putString("hosts", JSONArray(hosts().filter { it.id != id }.map { it.json() }).toString()).apply()
     }
 
+    // Explicit on-TV preference; empty follows the device locale.
+    var language: String
+        get() = prefs.getString("language", "").orEmpty().takeIf { it in setOf("", "en", "zh-CN") }.orEmpty()
+        set(code) { if (code in setOf("", "en", "zh-CN")) prefs.edit().putString("language", code).apply() }
+
     // The computer's sound here (audio m2w): on, as a TV is a speaker; the computer still decides to send it.
     var sound: Boolean
         get() = prefs.getBoolean("sound", true)
